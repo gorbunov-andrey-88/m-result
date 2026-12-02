@@ -204,7 +204,7 @@
   const dialogTitle = $('#cert-dialog-title');
   $$('[data-cert]').forEach((button) => button.addEventListener('click', () => {
     const image = $('img', button);
-    dialogImage.src = image.currentSrc || image.src;
+    dialogImage.src = button.dataset.full || image.currentSrc || image.src;
     dialogImage.alt = button.dataset.title;
     dialogTitle.textContent = button.dataset.title;
     dialog.showModal();
