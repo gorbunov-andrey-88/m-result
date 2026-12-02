@@ -112,6 +112,15 @@ p, li, dd, dt, blockquote { text-wrap: pretty; }
 
 .section { position: relative; padding-block: var(--section-y); }
 
+/* Разделы ниже первого экрана браузер раскладывает и рисует, только когда к ним подходит прокрутка.
+   Примерная высота держит полосу прокрутки на месте; после первой отрисовки браузер запоминает настоящую. */
+.problem, .value, .included, .life, .process, .outcomes, .coach, .results, .packages, .faq, .start, .footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 1200px;
+}
+/* Перед переходом по якорю скрипт дорисовывает все разделы, чтобы позиция считалась по настоящей высоте */
+.is-rendered { content-visibility: visible; }
+
 h2 {
   font-size: var(--fs-h2);
   font-weight: 700;
@@ -1393,7 +1402,8 @@ html.menu-open { overflow: hidden; }
    Начальные состояния заданы только при включённом JavaScript и без reduced motion.
    Текст никогда не прячется: двигаются полосы, фото, линии, иконки и блоки целиком. */
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  /* Плавной прокрутки к якорям нет намеренно: с отложенной отрисовкой разделов (content-visibility)
+     она промахивается, а мгновенный переход браузер удерживает точно */
 
   .js .hero-glow { animation: glow-in 1.8s var(--ease-out) both; }
   .js .hero-stripes i { transform: scaleY(0); transform-origin: 50% 100%; animation: stripe-in 1.3s var(--ease-out) 0.15s forwards; }

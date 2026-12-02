@@ -29,6 +29,25 @@
     revealTargets.forEach((target) => target.classList.add('is-in'));
   }
 
+  /* Разделы ниже первого экрана рисуются отложенно (content-visibility: auto) и до отрисовки имеют примерную высоту.
+     Перед первым переходом по якорю дорисовываем их все, иначе браузер считает позицию по примерной высоте и промахивается. */
+  const deferredSections = $$('.problem, .value, .included, .life, .process, .outcomes, .coach, .results, .packages, .faq, .start, .footer');
+  let allRendered = false;
+  function renderAllSections() {
+    if (allRendered) return;
+    allRendered = true;
+    deferredSections.forEach((section) => section.classList.add('is-rendered'));
+  }
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link && link.getAttribute('href').length > 1) renderAllSections();
+  }, true);
+  const hashTarget = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (hashTarget) {
+    renderAllSections();
+    requestAnimationFrame(() => hashTarget.scrollIntoView());
+  }
+
   /* Шапка, прогресс прокрутки, шкала шагов и лёгкий параллакс портрета */
   const header = $('[data-header]');
   const progressBar = $('.scroll-progress span');
@@ -37,9 +56,18 @@
   const heroImage = $('.hero-figure img');
   const wideScreen = window.matchMedia('(min-width: 64rem)');
   let frame = 0;
+  /* Шаги замеряются, только когда раздел «Процесс» рядом с экраном: иначе замер заставил бы браузер
+     раскладывать отложенный раздел (content-visibility: auto) раньше времени */
+  let stepsNear = !hasIO;
+  if (steps && hasIO) {
+    new IntersectionObserver(([entry]) => {
+      stepsNear = entry.isIntersecting;
+      if (stepsNear) requestUpdate();
+    }, { rootMargin: '25% 0px' }).observe(steps.closest('section') || steps);
+  }
 
   function updateSteps() {
-    if (!steps) return;
+    if (!steps || !stepsNear) return;
     const anchor = window.innerHeight * 0.55;
     const rect = steps.getBoundingClientRect();
     const fill = Math.min(1, Math.max(0, (anchor - rect.top) / rect.height));
